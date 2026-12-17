@@ -1,0 +1,45 @@
+server:
+  address: ${ORMOSIA_BIND:127.0.0.1}
+  port: ${ORMOSIA_PAYMENT_PORT:9413}
+spring:
+  application:
+    name: ormosia-payment
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${ORMOSIA_DISCOVERY:false}
+        server-addr: ${ORMOSIA_NACOS:127.0.0.1:8848}
+        group: ORMOSIA_V2
+        namespace: ${ORMOSIA_NAMESPACE:}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+---
+# The default profile is a local, non-business startup check.
+spring:
+  config:
+    activate:
+      on-profile: "!db"
+  autoconfigure:
+    exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+---
+spring:
+  config:
+    activate:
+      on-profile: db
+  datasource:
+    url: ${ORMOSIA_PAYMENT_URL:jdbc:mysql://127.0.0.1:3306/ormosia_payment?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${ORMOSIA_PAYMENT_USER}
+    password: ${ORMOSIA_PAYMENT_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 1
+      connection-timeout: 5000
+  sql:
+    init:
+      mode: never
